@@ -1,0 +1,53 @@
+{
+  "cases": 4,
+  "crash": 4,
+  "ok": 0,
+  "other": 0,
+  "reports": [
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h/baseline/rep-1/exported/id_0_time_7116_exec_1503064",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": null,
+      "last_method": "textDocument/didOpen",
+      "messages": 6,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42369) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h/baseline/rep-1/exported/id_1_time_10402_exec_2185311",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": 9,
+      "last_method": "initialize",
+      "messages": 12,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42372) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h/baseline/rep-1/exported/id_2_time_12250_exec_2564064",
+      "exit_code": -6,
+      "failed_message_index": 6,
+      "last_id": null,
+      "last_method": "textDocument/didOpen",
+      "messages": 15,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42370) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h/baseline/rep-1/exported/id_3_time_19163_exec_3960232",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": 8,
+      "last_method": "textDocument/references",
+      "messages": 18,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42371) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    }
+  ],
+  "timeout": 0
+}

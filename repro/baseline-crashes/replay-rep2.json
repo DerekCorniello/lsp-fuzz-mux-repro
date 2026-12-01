@@ -1,0 +1,31 @@
+{
+  "cases": 2,
+  "crash": 2,
+  "ok": 0,
+  "other": 0,
+  "reports": [
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep2/baseline/rep-1/exported/id_0_time_9392_exec_2068503",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": null,
+      "last_method": "textDocument/didOpen",
+      "messages": 10,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42427) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep2/baseline/rep-1/exported/id_1_time_10856_exec_2393573",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": 9999999999999929,
+      "last_method": "textDocument/semanticTokens/full/delta",
+      "messages": 17,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (42428) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    }
+  ],
+  "timeout": 0
+}

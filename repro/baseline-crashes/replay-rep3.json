@@ -1,0 +1,53 @@
+{
+  "cases": 4,
+  "crash": 4,
+  "ok": 0,
+  "other": 0,
+  "reports": [
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep3/baseline/rep-1/exported/id_0_time_6190_exec_1036227",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": 0,
+      "last_method": "callHierarchy/outgoingCalls",
+      "messages": 11,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (30434) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep3/baseline/rep-1/exported/id_1_time_10060_exec_1709159",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": null,
+      "last_method": "$/logTrace",
+      "messages": 11,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (30442) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep3/baseline/rep-1/exported/id_2_time_13903_exec_2380014",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": null,
+      "last_method": "workspace/didChangeConfiguration",
+      "messages": 14,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (30443) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    },
+    {
+      "case": "/home/derekcorn/code/advswe/lsp-fuzz-mux-repro/results/validation-parse-timeout-baseline-6h-rep3/baseline/rep-1/exported/id_3_time_18537_exec_3184762",
+      "exit_code": -6,
+      "failed_message_index": 4,
+      "last_id": null,
+      "last_method": "notebookDocument/didClose",
+      "messages": 6,
+      "signal": 6,
+      "status": "crash",
+      "stderr_tail": "\nthread '<unknown>' (30435) has overflowed its stack\nfatal runtime error: stack overflow, aborting"
+    }
+  ],
+  "timeout": 0
+}
