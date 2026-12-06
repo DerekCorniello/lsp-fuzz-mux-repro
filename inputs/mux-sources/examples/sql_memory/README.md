@@ -1,7 +1,8 @@
 # sql_memory
 
-Use an in-memory SQLite database for a deterministic, offline example of
-parameterized writes, typed row decoding, and `use` propagation.
+The program opens SQLite in memory. It binds parameters when writing rows
+and decodes query results into typed values. It passes errors to the caller
+with `use`. You can run it offline and compare the output across runs.
 
 ```bash
 mux run main.mux

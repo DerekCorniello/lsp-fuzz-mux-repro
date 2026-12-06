@@ -11,8 +11,7 @@ a < b < c      // invalid
 a < b > c      // invalid as a comparison chain
 ```
 
-A second comparison operator must be a syntax error, not a left-associative
-binary expression.
+The parser should report a syntax error at the second comparison operator.
 
 ## What the tree-sitter grammar did
 
@@ -28,7 +27,7 @@ comparison_expression: $ => prec.left(seq(
 )),
 ```
 
-That accepted `a < b < c` as a chain and, more importantly, made malformed
+That accepted `a < b < c` as a chain. It also made malformed
 generic-like prefixes such as `a<a<a<...` spawn many competing parse paths.
 The resulting tree-sitter error recovery could consume multiple gigabytes on a
 100 KB input.
@@ -74,8 +73,7 @@ func main() returns void {
 }
 ```
 
-The diagnostic is a semantic type error, not a parse error. The compiler is
-parsing `a < b < c` as `(a < b) < c`; `(a < b)` has type `bool`, so the second
+The compiler reaches type checking because it parses `a < b < c` as `(a < b) < c`; `(a < b)` has type `bool`, so the second
 comparison then fails type checking. This masks the syntax bug.
 
 ## Required coverage
@@ -93,6 +91,6 @@ malformed `a<` inputs under a 1 GB virtual-memory limit and 10-second timeout.
 
 ## Follow-up
 
-This document only covers the issue. The compiler parser needs a separate fix
-so chained comparisons produce a syntax diagnostic rather than a type error.
+The compiler parser needs its own fix to reject a second comparison
+operator during parsing.
 Do not change compiler behavior as part of the tree-sitter memory fix.

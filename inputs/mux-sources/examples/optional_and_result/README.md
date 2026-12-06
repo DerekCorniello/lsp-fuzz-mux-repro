@@ -2,15 +2,15 @@
 
 Handling absence and failure without exceptions.
 
-Mux has no exceptions. Two types cover what exceptions usually do:
+Mux uses two types to represent missing values and errors.
 
 - `optional<T>` - the value might not be there. Missing is ordinary, not an
   error. Opened with `some(v)` / `none`.
 - `result<T, E>` - the operation might fail, and the failure has something to
   say. Opened with `ok(v)` / `err(e)`.
 
-Use `use` when a missing value or error should propagate; use `is_some()` /
-`is_err()` inspection or `match` when both branches need different work. The
+Use `use` to pass a missing value or error to the caller. Check with
+`is_some()` / `is_err()`, or use `match` if each branch needs different work. The
 compiler still makes the unhappy path explicit, so you cannot accidentally use
 a value that was never there.
 

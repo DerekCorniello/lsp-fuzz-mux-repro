@@ -1,10 +1,12 @@
 # LSPFuzz OOM during the Mux campaign
 
+This note records the first memory fix, which used a 32 MiB stdout cap. The
+current source uses a 1 MiB cap in `execution/responses.rs`.
+
 ## Summary
 
-A 15-minute full-mode pilot against `mux lsp` was OOM-killed after roughly
-five minutes of fuzzing. The fuzzer stopped making progress while its anonymous
-RSS continued to grow, which identified target-output capture as the problem.
+I planned to run the first full-mode pilot for 15 minutes. After about five minutes, the fuzzer was still allocating memory and its
+execution count had stopped. It was collecting one execution's output.
 The local vendored LSPFuzz tree now bounds stdout capture and the input
 shared-memory mapping. A rerun completed the full 15-minute budget with a peak
 RSS of 791 MB.
@@ -30,7 +32,7 @@ Out of memory: Killed process ... (lsp-fuzz-cli)
 anon-rss: 19108280 kB
 ```
 
-Sampling `/proc/<pid>/status` showed the important detail: the corpus and
+While I sampled `/proc/<pid>/status`, the corpus and
 execution counters froze at about 1,282 corpus entries and 27,172 executions,
 while RSS grew by roughly 1 GB every 10 seconds. This was not gradual corpus
 growth; the fuzzer was stuck processing one execution's output.
@@ -87,7 +89,7 @@ so a long campaign can be checked for it. This did not occur in the 10- or
 
 ## Recommended upstream change
 
-The unbounded capture is worth reporting upstream. A proposed PR should:
+A patch for the upstream fuzzer should do the following.
 
 1. Make the stdout capture limit configurable, for example with a
    `--max-target-output-bytes` option, and keep a finite default.
@@ -176,9 +178,9 @@ the six-hour repetitions.
 
 ## Upstream PR assessment for the second issue
 
-Yes, this is worth raising upstream separately from the stdout-capture bug.
-Retaining full response metadata for every corpus entry is a scaling problem,
-not a Mux-specific issue. An upstream issue or PR should make the retained
+The fuzzer keeps full response metadata for every corpus entry. That can
+grow with the corpus on any server, so it belongs in a separate upstream
+issue from the stdout capture bug. An upstream issue or PR should make the retained
 metadata limit configurable, handle a single oversized response without
 unbounded allocation, and add a memory-growth regression test. A hardcoded
 count cap is probably too blunt for upstream without maintainer input; the

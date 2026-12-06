@@ -8,7 +8,7 @@ the client runs on a second thread, and both shut down cleanly. Nothing leaves
 the machine and the port number never reaches the output, so the result is
 identical on every run.
 
-## The two things worth reading for
+## Error handling and output order
 
 **Shape.** Every fallible call returns a `result`. The client helper uses `use`
 for its typed HTTP result. The server crosses several error domains (network,
@@ -17,9 +17,8 @@ messages at one explicit boundary; a single `result` cannot carry unrelated
 error types. The thread body remains a single assignment.
 
 **Determinism.** The client returns its status instead of printing it, and the
-main thread prints after `join`. Two threads printing race, and an example whose
-line order varies cannot be checked against a recorded output. This is the
-general rule for concurrent code you intend to test.
+main thread prints after `join`. If both threads print, the line order can vary between runs. Printing after
+`join` gives the test a fixed order to check.
 
 ## Notes
 

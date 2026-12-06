@@ -1,17 +1,14 @@
 # LSPFuzz on the Mux language server
 
-Reproduction scaffolding for running the ASE 2025 LSPFuzz paper artifact
-against `mux lsp`. The vendored fuzzer is pinned to the paper snapshot and
-extended with a Mux language definition. The Mux compiler is built from a
-separate checkout with a small AFL++ shared-memory input harness; the main Mux
-checkout is not modified.
+https://github.com/DerekCorniello/lsp-fuzz-mux-repro
 
-The reproduction has two goals:
+I compared LSPFuzz with LSP2D on Mux to see if the paper's coverage result
+would hold on a new server. Both modes used the same Mux build and the same
+three seeds. Each run lasted six hours.
 
-1. Show that the existing Mux stdio JSON-RPC language server can be driven by
-   the paper's context-aware LSP fuzzer with real AFL++ edge coverage.
-2. Produce comparable LSPFuzz and two-dimensional-baseline measurements on the
-   same machine, toolchain, target revision, and seed policy.
+I added the Mux grammar and source examples to the fuzzer. The first longer
+pilot ran out of memory, so I fixed the fuzzer's output capture and parsing
+before running the comparison.
 
 ## Pinned revisions
 
@@ -26,8 +23,7 @@ The reproduction has two goals:
 | cargo-afl | `0.18.2` |
 | LLVM | 22.1.8 (`/usr/bin/llvm-config-22`) |
 
-All pins live in [`config/pins.env`](config/pins.env). Build outputs also record
-the exact Rust compiler versions and binary hashes in
+The pins are in [`config/pins.env`](config/pins.env). The build records Rust compiler versions and binary hashes in
 `build/target-metadata.json`.
 
 ## Mux integration
@@ -51,7 +47,7 @@ snapshot plus these changes:
   `fluent-uri` dependency is moved to `0.4`, matching that `lsp-types` commit.
   The generated `Cargo.lock` is tracked so the snapshot builds reproducibly.
 - Memory bounds for long campaigns - `LspOutputObserver::capture_stdout_content`
-  in `crates/lsp-fuzz/src/execution/responses.rs` now stops reading after 32 MiB
+  in `crates/lsp-fuzz/src/execution/responses.rs` now stops reading after 1 MiB
   of target stdout per execution and logs a truncation warning instead of
   retaining an unbounded `Vec` of messages. The input shared-memory mapping in
   `crates/lsp-fuzz-cli/src/cli/fuzz.rs` and the three baseline CLIs is reduced
@@ -116,9 +112,9 @@ MUX_BUILD_PROFILE=debug scripts/02_build_target.sh
 scripts/03_collect_fragments.sh
 ```
 
-Set `MUX_BUILD_PROFILE=release` for campaign runs. Re-run
-`scripts/02_build_target.sh` with the same value; scripted paths pick the
-profile up from `scripts/env.sh`.
+For a campaign, set `MUX_BUILD_PROFILE=release` and run
+`scripts/02_build_target.sh` again with that value. The scripts read the
+profile from `scripts/env.sh`.
 
 ## Validation
 
@@ -223,10 +219,14 @@ Reproduced by this pipeline:
 - Direct LSP protocol smoke test over all advertised Mux request types.
 - Full LSPFuzz versus the paper's two-dimensional baseline, with identical
   six-hour budgets and three repetitions.
-- Edge coverage over time, executions per second, unique solution inputs, time
-  to first failure, and operation-triggered versus code-loading classification.
+- Final edge coverage and executions per second for all six runs. Local
+  coverage-over-time series remain for seeds 0 and 1; seed 2 retains final
+  values only.
+- Unique solution inputs, time to first failure where applicable, and replay
+  inspection of the baseline failure mode.
 - Failure export and replay against an ordinary Mux build.
-- Conditional no-context-awareness ablation.
+- The no-context-awareness ablation is implemented but was not run in the
+  completed six-hour validation.
 
 Not reproduced or not applicable to this subject:
 
@@ -240,6 +240,38 @@ Not reproduced or not applicable to this subject:
 - Long-term maintainer response or patch rates.
 - Multi-machine scaling and scheduler comparisons from the paper.
 
+## What happened in the six runs
+
+I ran each mode three times for six hours, with seeds 0, 1, and 2. Full
+LSPFuzz reached 64,841, 64,053, and 174,405 edges. LSP2D reached 24,260,
+24,682, and 24,559. Dividing the medians gives 2.64. I used the median because
+seed 2 covered much more code than the other full runs.
+
+Full mode saved no crash inputs. LSP2D saved four, two, and four. I checked
+all ten against the regular Mux build, and each ended in a stack overflow.
+They appear to hit the same failure.
+
+The paper ran each setup ten times for 24 hours per run. Across the full
+study, that added up to 200 CPU-days on a machine with 1 TB of RAM. The paper
+gives the machine’s RAM but does not specify a per-process cap. I ran six
+campaigns for six hours each, for 36 run-hours total. A longer run might have
+given full LSPFuzz more chances to hit the stack overflow. We did not test
+whether more time would have changed the outcome.
+[Paper, Section V-B](https://scholar.henryhc.net/files/publications/2025/ASE2025-LSPFuzz.pdf#page=7).
+
+| File | What it covers |
+|---|---|
+| [Project proposal](docs/PROJECT_PROPOSAL.pdf) | Original plan |
+| [Project report](docs/PROJECT_REPORT.pdf), [PowerPoint](docs/PROJECT_PRESENTATION.pptx), [slide PDF](docs/PROJECT_PRESENTATION.pdf) | Final deliverables |
+| [Six-hour run findings](docs/VALIDATION_6H_FINDINGS.md), [results CSV](docs/report-data.csv) | Final counts, replay outcomes, and available logs |
+| [Paper experiments and sources](docs/PAPER_EXPERIMENTS.md), [figures](docs/figures/) | What I reproduced and where the numbers came from |
+| [Fuzzer memory fix](docs/LSPFUZZ_OOM_FIX.md), [parser safeguards](docs/LSPFUZZ_PARSE_OOM_FINDINGS.md), [grammar fix](docs/MUX_TREE_SITTER_FIX_FINDINGS.md) | Problems I hit and what I changed |
+| [Grammar investigation](docs/MUX_GRAMMAR_PARSE_BLOWUP.md), [chained comparisons](docs/MUX_CHAINED_COMPARISON.md) | Notes on the Mux parser and compiler |
+| [Results directory guide](results/README.md) | Which outputs are tracked and where local scratch runs went |
+
+The PowerPoint includes speaker notes for the 15-minute talk on slides 1–19
+and prepared Q&A on slide 20.
+
 ## Repository layout
 
 ```text
@@ -249,7 +281,7 @@ targets/mux/                 harness patch, protocol smoke, replay tool
 scripts/                     setup, build, mining, campaigns, summary
 inputs/mux-sources/          copied Mux compiler tests and examples
 inputs/mux-fragments.cbor.zst
-results/                     campaign and smoke outputs (only README.md is tracked)
+results/                     retained logs and local run output
 metadata/                    revision and run metadata
 docs/                        proposal and reproduction notes
 ```

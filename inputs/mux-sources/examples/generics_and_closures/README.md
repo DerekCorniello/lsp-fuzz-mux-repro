@@ -1,8 +1,8 @@
 # generics_and_closures
 
-Generic types, and functions treated as values.
+This example builds a generic stack and passes closures as values.
 
-Generics are monomorphized: the compiler stamps out a copy per concrete type, so
+The compiler specializes generics for each concrete type, so
 `Stack<int>` costs no more than a hand-written int stack. The same class used at
 `Stack<string>` is a separate, equally specialized type.
 

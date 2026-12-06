@@ -1,8 +1,8 @@
 # LSPFuzz parse OOM findings
 
-## Short answer
+## Where the memory went
 
-This is not user error and not a hardware problem. LSPFuzz mutates Mux into malformed documents that make tree-sitter's error recovery allocate gigabytes of RAM. The Mux grammar fix removed the first known trigger, but it did not remove all of them.
+Tree-sitter allocated gigabytes during error recovery on malformed Mux documents. I fixed the first trigger in the grammar. Later runs still found inputs that drove up memory.
 
 The captured inputs are small. One repro is 12 bytes. Another is 61 bytes. Both could allocate past a 1 GB cgroup limit before the parse timeout was added.
 
@@ -31,7 +31,7 @@ All of these changes are in the vendored LSPFuzz source, not in the Mux compiler
 
 ## What the runs showed
 
-A 1-hour run with the earlier grammar fix and a 2 GB cap finished with about 1 GB peak memory. That looked good.
+A 1-hour run with the earlier grammar fix and a 2 GB cap peaked at about 1 GB.
 
 A 6-hour run without capture hooks hit the 6 GB cgroup cap at 18 minutes 47 seconds. That run produced no capture, so it did not identify the input.
 
@@ -43,7 +43,7 @@ A 1-hour validation run with tree-sitter 0.26.13 plus the fresh-reparse guard st
 
 The final 1-hour validation with the parse timeout passed. It ran from 02:06:12Z to 03:06:18Z, reached 59m57s of fuzzer time, and exited with status 0. Final stats were 2,324 corpus, 333,511 executions, 62,539 edges, and 0 objectives. Journal memory peak was 1.9 GiB. The parse timeout fired twice. No OOM, kill, or failed result occurred.
 
-Note that systemd's `2G` means 2 GiB, or 2,147,483,648 bytes. The observed 2.12 GB decimal peak was still below that cap.
+Systemd interprets `2G` as 2 GiB (2,147,483,648 bytes). The peak of 2.12 GB in decimal units was below that limit.
 
 ## Minimal repros
 
@@ -74,6 +74,6 @@ The 6-hour run started at 14:16:02Z on 2026-11-24 and ended at 20:16:11Z with st
 
 Rate stayed near 98 executions/sec for the whole six hours. Corpus growth fell from about 20 per minute early on to about 9 per minute by the end. The naive projection from the midpoint was about 2.12M executions, close to the final 2.12M. Edge growth flattened as coverage saturated, so a linear edge projection overstates the final count.
 
-The parse timeout is now the important part of the fix. It turns each runaway parse into a skipped mutation, and the 6-hour run showed that this scales over a full campaign.
+With the timeout, the fuzzer could skip slow parses and finish the six-hour run.
 
 No commits were made.

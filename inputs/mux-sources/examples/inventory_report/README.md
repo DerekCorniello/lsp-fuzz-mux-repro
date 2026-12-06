@@ -2,13 +2,12 @@
 
 Aggregate a list of records into a grouped report.
 
-A shape most programs need eventually: model the data with a class, group it
-with maps keyed by category, then print totals.
+The program stores each record in a class, groups records by category in
+maps, and prints the totals.
 
-The detail worth copying is `order`. Grouping needs a map for the lookup, but a
-map is not the right thing to iterate for display. The program keeps a separate
-list recording the order categories were first seen, and reports in that order.
-Deciding your own output order is what keeps a report stable.
+The map groups records by category. The separate `order` list keeps categories
+in the order they first appear. The report iterates that list so the output
+stays in the same order.
 
 > Sorting the category names is the obvious alternative, and `algorithm.sort`
 > on a `list<string>` does work. First-seen order is chosen deliberately: it

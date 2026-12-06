@@ -1,7 +1,19 @@
 # Results layout
 
-Campaign and smoke outputs are git-ignored so raw runs stay local. The scripts
-regenerate everything from the pinned revisions.
+The [results CSV](../docs/report-data.csv) has the final counts. The
+[six-hour findings](../docs/VALIDATION_6H_FINDINGS.md) explain the results.
+
+Git tracks selected logs, metadata, and stats from the three full six-hour
+runs. Look in `validation-parse-timeout-6h` and its
+`-rep2` and `-rep3` variants. The raw baseline runs stay local. This repository has the baseline [replay records](../repro/baseline-crashes/) and final counts.
+
+`local-archive/` holds the earlier pilots, memory diagnostics, and short
+validation runs from this checkout. The older investigation notes may refer
+to these folders by their previous paths under `results/`. If a path is
+missing, look under `results/local-archive/` with the same folder name.
+These scratch folders are ignored by Git.
+
+New smoke tests and campaigns put their output here by default:
 
 ```text
 results/
@@ -38,5 +50,4 @@ results/
 ```
 
 `summary.md` contains the tables intended for the report. `summary.json` is the
-machine-readable source. `coverage-over-time.csv` has one row per fuzzing cycle
-for plotting.
+machine-readable source. `coverage-over-time.csv` has one row per fuzzing cycle.

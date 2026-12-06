@@ -1,6 +1,6 @@
 # collections
 
-Lists, maps, and sets, each doing one useful job.
+This program exercises lists, maps, and sets.
 
 Covers:
 
@@ -10,8 +10,7 @@ Covers:
 - sets: uniqueness, `add`, `contains`
 - nesting, and combining two collections of the same kind with `+`
 
-The three share a vocabulary - `size`, `is_empty`, `contains` - so learning one
-teaches you most of the others.
+Lists, maps, and sets all use `size`, `is_empty`, and `contains`.
 
 Note that the empty **map** literal is `{:}`. Plain `{}` is the empty **set**.
 

@@ -123,7 +123,7 @@ ulimit -v 2000000
 timeout -s KILL 5 tree-sitter parse /tmp/path/to/stress.mux
 ```
 
-## Why the paper did not hit this
+## How the paper's setup differed
 
 The paper's experiments used:
 
@@ -142,9 +142,9 @@ The Mux subject is different: it uses the smaller `tree-sitter-mux` grammar and
 a newer tree-sitter version. This failure is specific to the Mux grammar parse
 path, not a general property of LSPFuzz or the Mux server.
 
-## What this is not
+## Where the earlier memory fixes apply
 
-These existing fixes are still valid, but they do not address this failure:
+The backtrace points to parsing inside the fuzzer. These three settings cover other uses of memory:
 
 - target stdout capture is capped at 1 MiB;
 - retained response metadata is capped for diagnostics, symbol ranges, and
@@ -232,7 +232,7 @@ has a real ambiguity. Add a defensive bound in the fuzzer regardless:
 4. Document the bound as a reproduction setting and apply it identically to
    full and baseline modes.
 
-This is a safety net, not the primary grammar fix.
+Keep this limit as a fallback for inputs the grammar fix misses.
 
 ### Phase 4: Isolate future fuzz runs from the laptop
 
@@ -263,8 +263,8 @@ Acceptance criteria:
 
 ## Upstream follow-up
 
-The parser behavior is worth reporting to `tree-sitter-mux` with the minimal
-unmatched-generic reproducer. If the grammar cannot be made unambiguous without
+Report the parser behavior to `tree-sitter-mux` with the smallest case that
+shows the problem. If the grammar cannot be made unambiguous without
 rejecting valid Mux code, the issue should also be raised upstream against
 tree-sitter because an invalid input should not cause unbounded error-recovery
 memory growth.
