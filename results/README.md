@@ -3,9 +3,9 @@
 The [results CSV](../docs/report-data.csv) has the final counts. The
 [six-hour findings](../docs/VALIDATION_6H_FINDINGS.md) explain the results.
 
-Git tracks selected logs, metadata, and stats from the three full six-hour
+Git tracks metadata and stats from the three full six-hour
 runs. Look in `validation-parse-timeout-6h` and its
-`-rep2` and `-rep3` variants. The raw baseline runs stay local. This repository has the baseline [replay records](../repro/baseline-crashes/) and final counts.
+`-rep2` and `-rep3` variants. The raw baseline runs stay local. The final six-hour campaign logs are omitted. This repository has the baseline [replay records](../repro/baseline-crashes/) and final counts.
 
 `local-archive/` holds the earlier pilots, memory diagnostics, and short
 validation runs from this checkout. The older investigation notes may refer

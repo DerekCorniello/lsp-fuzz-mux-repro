@@ -18,6 +18,7 @@ ASE 2025, pp. 2209-2221. Replication subject: `mux lsp` at Mux compiler
 | Operation-triggered vs code-loading failures | exported transcript and replay inspection | partial: apparent code-loading failure mode; no stack-based causal classification |
 | Minimized inputs | exported LSP input (message sequence plus workspace); byte-level minimization is not part of the pinned snapshot | partial |
 | Replay against ordinary build | `scripts/21_export_replay.sh` and `targets/mux/replay.py`; `export-baseline` decodes two-dimensional solutions into LSP transcripts | completed: 10/10 baseline inputs crash |
+| Compiler follow-up | Iterative frontend walks in the Mux repos after the campaigns | ten failures fixed; separate debug-only postfix overflow remains |
 | ASAN crash-stack deduplication | not used; Mux is built without ASAN and LSPFuzz runs with `--no-asan` | omitted |
 | Original four subject servers | not applicable to a single-language replication | omitted |
 | OSS-Fuzz deployment and maintainer-response measurements | out of scope | omitted |
@@ -69,7 +70,7 @@ The report's pipeline diagram follows Section IV and Figure 2 of Zhu et al.,
 [*LSPFuzz: Hunting Bugs in Language Servers*](https://doi.org/10.1109/ASE63991.2025.00183).
 Its coverage chart uses [the six run counts](report-data.csv). For the paper comparison, I took each server's edge counts from Table IV
 and divided the LSPFuzz count by the LSP2D count. See the [six-hour findings](VALIDATION_6H_FINDINGS.md) for
-which logs and summaries were available.
+which stats and summaries were available.
 
 Slides 3 and 4 show Figures 3 and 2 from the [author preprint](https://scholar.henryhc.net/files/publications/2025/ASE2025-LSPFuzz.pdf#page=4).
 The preprint carries a personal-use notice.

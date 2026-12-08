@@ -1,7 +1,7 @@
 mode,seed,hours,executions,edges,corpus,solutions,replayed_crashes,parse_timeouts
 full,0,6,2117663,64841,3229,0,0,305
 full,1,6,2184134,64053,3219,0,0,43
-full,2,6,2160000,174405,8070,0,0,15
+full,2,6,2160962,64405,3226,0,0,32
 baseline,0,6,4458668,24260,1131,4,4,0
 baseline,1,6,4791897,24682,1202,2,2,0
-baseline,2,6,3680748,24559,1287,4,4,
+baseline,2,6,4598102,24559,1287,4,4,0

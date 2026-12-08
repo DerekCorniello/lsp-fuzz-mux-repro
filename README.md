@@ -243,13 +243,19 @@ Not reproduced or not applicable to this subject:
 ## What happened in the six runs
 
 I ran each mode three times for six hours, with seeds 0, 1, and 2. Full
-LSPFuzz reached 64,841, 64,053, and 174,405 edges. LSP2D reached 24,260,
-24,682, and 24,559. Dividing the medians gives 2.64. I used the median because
-seed 2 covered much more code than the other full runs.
+LSPFuzz reached 64,841, 64,053, and 64,405 edges. LSP2D reached 24,260,
+24,682, and 24,559. Dividing the medians gives 2.62. The three paired ratios are 2.67, 2.60, and 2.62.
+The run findings explain the corrected seed 2 records.
 
 Full mode saved no crash inputs. LSP2D saved four, two, and four. I checked
 all ten against the regular Mux build, and each ended in a stack overflow.
-They appear to hit the same failure.
+They appear to hit the same failure. After the experiment, the ten failures
+were fixed in the Mux repos by replacing deep-recursion paths. Prefix
+parsing, analysis, type resolution, syntax lowering and traversal, MuxDoc
+searches, warning collection, and AST cleanup now use iterative walks.
+Regression tests cover deep chains, ownership, warning order and spans, and
+editor references. A separate postfix unary path still has a debug-only overflow.
+See the [compiler follow-up](docs/VALIDATION_6H_FINDINGS.md#compiler-follow-up-after-the-experiment).
 
 The paper ran each setup ten times for 24 hours per run. Across the full
 study, that added up to 200 CPU-days on a machine with 1 TB of RAM. The paper
@@ -263,7 +269,7 @@ whether more time would have changed the outcome.
 |---|---|
 | [Project proposal](docs/PROJECT_PROPOSAL.pdf) | Original plan |
 | [Project report](docs/PROJECT_REPORT.pdf), [PowerPoint](docs/PROJECT_PRESENTATION.pptx), [slide PDF](docs/PROJECT_PRESENTATION.pdf) | Final deliverables |
-| [Six-hour run findings](docs/VALIDATION_6H_FINDINGS.md), [results CSV](docs/report-data.csv) | Final counts, replay outcomes, and available logs |
+| [Six-hour run findings](docs/VALIDATION_6H_FINDINGS.md), [results CSV](docs/report-data.csv) | Final counts, replay outcomes, and available records |
 | [Paper experiments and sources](docs/PAPER_EXPERIMENTS.md), [figures](docs/figures/) | What I reproduced and where the numbers came from |
 | [Fuzzer memory fix](docs/LSPFUZZ_OOM_FIX.md), [parser safeguards](docs/LSPFUZZ_PARSE_OOM_FINDINGS.md), [grammar fix](docs/MUX_TREE_SITTER_FIX_FINDINGS.md) | Problems I hit and what I changed |
 | [Grammar investigation](docs/MUX_GRAMMAR_PARSE_BLOWUP.md), [chained comparisons](docs/MUX_CHAINED_COMPARISON.md) | Notes on the Mux parser and compiler |
@@ -281,7 +287,7 @@ targets/mux/                 harness patch, protocol smoke, replay tool
 scripts/                     setup, build, mining, campaigns, summary
 inputs/mux-sources/          copied Mux compiler tests and examples
 inputs/mux-fragments.cbor.zst
-results/                     retained logs and local run output
+results/                     retained stats and local run output
 metadata/                    revision and run metadata
 docs/                        proposal and reproduction notes
 ```

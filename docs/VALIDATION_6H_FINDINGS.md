@@ -1,26 +1,35 @@
 # What happened in the six-hour runs
 
-All six runs finished with status 0 after about six hours. Full mode used fragments from Mux source. The baseline used the paper's two-dimensional mode. I kept the logs and stats for seeds 0 and 1. For seed 2, I used `run.json` and the saved summary because the run happened elsewhere and the local logs were removed.
+The final records list six runs at about six hours, all with status 0. Full
+mode used Mux source fragments. LSP2D used the paper's two-dimensional
+baseline. The campaign logs are omitted. The retained stats have a time series
+for full seeds 0 and 1 and a corrected final row for full seed 2.
 
 | mode | seed | status | runtime | corpus | solutions | executions | edges | parse timeouts | replay | source |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| full | 0 | 0 | 6:00:09 | 3,229 | 0 | 2,117,663 | 64,841 | 305 | none needed | run.json, stats, fuzzer.log |
-| full | 1 | 0 | 6:00:07 | 3,219 | 0 | 2,184,134 | 64,053 | 43 | none needed | run.json, stats, fuzzer.log |
-| full | 2 | 0 | 6:00:35 | 8,070 | 0 | 2,160,000 | 174,405 | 15 | none needed | run.json, final stats line |
+| full | 0 | 0 | 6:00:09 | 3,229 | 0 | 2,117,663 | 64,841 | 305 | none needed | run.json, stats |
+| full | 1 | 0 | 6:00:07 | 3,219 | 0 | 2,184,134 | 64,053 | 43 | none needed | run.json, stats |
+| full | 2 | 0 | 6:00:04 | 3,226 | 0 | 2,160,962 | 64,405 | 32 | none needed | corrected final row |
 | baseline | 0 | 0 | 6:00:11 | 1,131 | 4 | 4,458,668 | 24,260 | 0 | 4/4 crash | run.json, stats, summary.md |
 | baseline | 1 | 0 | 6:00:09 | 1,202 | 2 | 4,791,897 | 24,682 | 0 | 2/2 crash | run.json, stats, summary.md |
-| baseline | 2 | 0 | 6:00:35 | 1,287 | 4 | 3,680,748 | 24,559 | not recorded | 4/4 crash | run.json, summary.md |
+| baseline | 2 | 0 | 6:00:04 | 1,287 | 4 | 4,598,102 | 24,559 | 0 | 4/4 crash | corrected final row and replay report |
 
-Seed 2 parse timeouts come from the capture snapshot taken before those local logs were removed. Baseline seed 2 has no final stats line, so its numbers come from `summary.md`.
+The seed 2 final rows use the corrected run totals. The historical full-mode
+log ends at about 3 h 26 min, so it cannot independently verify the corrected
+six-hour totals. The baseline replay reports independently account for all
+ten saved crash inputs.
 
-## Parse timeouts
+## Throughput and parse timeouts
 
-Full mode hit the 500 ms parse budget 305, 43, and 15 times across the three seeds. No full run produced a solution or an OOM. Baseline logged zero parse timeouts for seeds 0 and 1. Seed 2 was not recorded. When a parse reached the deadline, the fuzzer skipped the mutation and continued. The underlying tree-sitter problem and the fixes are in `LSPFUZZ_PARSE_OOM_FINDINGS.md` and `MUX_TREE_SITTER_FIX_FINDINGS.md`.
+Full mode ran at 98.0, 101.1, and 100.0 executions/s. LSP2D ran at 206.3,
+221.8, and 212.8 executions/s. These rates divide the final execution count
+by each run's elapsed seconds. Full mode hit the 500 ms parse deadline
+305, 43, and 32 times. LSP2D logged zero parse timeouts in all three runs.
 
 ## Size limits in the retained runs
 
-The four retained six-hour logs contain zero output capture warnings. The two
-seed 2 logs are unavailable. The largest retained corpus file was 1,018,784
+A prior check of four six-hour logs found no output capture warnings. The
+check did not cover either seed 2 run. The largest retained corpus file was 1,018,784
 bytes (about 0.97 MiB). Saved file size can differ from the size of an input
 in shared memory. We did not record per-execution input sizes, map-limit hits,
 or how often the fuzzer discarded an incremental parse tree and started fresh.
@@ -30,6 +39,43 @@ or how often the fuzzer discarded an incremental parse tree and started fresh.
 LSP2D saved ten crash inputs across three seeds. All ten crashed when replayed against the ordinary, uninstrumented Mux LSP binary. Each replay ended with SIGABRT and `fatal runtime error: stack overflow, aborting`.
 
 Nine of the ten crash with only the first four messages of the exported transcript. In those nine cases, the fourth message is a second `textDocument/didOpen`, usually carrying roughly 1 KB to 2 KB of repeated punctuation. Its languageId varies across `typescript`, `python`, `cpp`, and `javascript`. One case needs later messages to crash. The ten replays ended in the same kind of failure. We have not confirmed the exact code responsible. Full mode found no solutions, so none of these came from context-aware fuzzing.
+
+## Compiler follow-up after the experiment
+
+The ten failures found in the campaign were fixed in the Mux repos after the
+measurements. The frontend patch replaces deep-recursion sites with iterative
+walks:
+
+- Prefix `!` and `-` parsing collects operators, parses the operand once, and
+  rebuilds the chain (`parser/expressions.rs`). Semantic analysis collects the
+  same chain, analyzes the inner node once, and validates operators outward
+  using operand types and editor references (`semantics/expressions.rs`).
+- Type resolution folds prefix operators from the operand outward and stops at
+  `!`, whose result is `Bool` (`semantics/mod.rs`).
+- Expression and statement `Drop` implementations drain children through a
+  `WorkList`. Unary operands can be taken before drop. The walk includes
+  lambdas, match arms, blocks, and where clauses (`ast/nodes/cleanup.rs`).
+- Syntax tree drop, node searches, test collection, and expression-chain
+  lowering use explicit stacks. Lowering preserves span and evaluation order
+  across unary, field, index, and call nodes (`syntax/mod.rs`).
+- MuxDoc declaration collection and node search use pending stacks
+  (`muxdoc.rs`). Warning collection uses an explicit work stack across
+  expression and statement blocks, preserving warning order and spans
+  (`semantics/warnings.rs`).
+- Call sites in constant folding, declarations, definite assignment, and
+  where clauses handle the new unary operand type separately from field
+  access.
+
+Tests were added for deep prefix chains, drop-once ownership, warning order
+and spans, and editor-reference parity. Earlier bounded tests reported 215
+compiler library tests, 13 AST tests, frontend location parity, and workspace
+Clippy with warnings denied. Those counts predate the full patch described
+here and are not its complete validation result.
+
+The ten replay reports describe the original build and remain the historical
+campaign result. The remaining gap is separate: `analyze_unary_expr` in
+`semantics/expressions.rs` still recurses on postfix unary nodes and can
+overflow in debug builds.
 
 ## Reproducing the crashes
 
