@@ -1,0 +1,5 @@
+Public project repository
+https://github.com/DerekCorniello/lsp-fuzz-mux-repro
+
+Recorded presentation
+https://youtu.be/_cmlOtNw_9o
